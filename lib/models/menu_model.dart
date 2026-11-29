@@ -1,3 +1,5 @@
+import 'package:latihan_flutter/pages/detail_resep.dart';
+
 class MenuModel {
   String waktuMakan;
   String namaMenu;
@@ -10,6 +12,28 @@ class MenuModel {
     required this.durasi,
     required this.imagePath,
   });
+
+  Recipe toRecipe() {
+    if (namaMenu == 'Nasi Goreng Kampung') {
+      return nasiGoreng;
+    }
+    
+    return Recipe(
+      title: namaMenu,
+      image: imagePath,
+      duration: durasi,
+      price: 'Rp 20.000',
+      servings: '2 Porsi',
+      ingredients: const [
+        Ingredient('Bahan utama', 'Secukupnya'),
+        Ingredient('Bumbu pelengkap', 'Secukupnya')
+      ],
+      steps: const [
+        'Siapkan seluruh bahan dan bumbu.',
+        'Masak hingga matang dan sajikan hangat.'
+      ],
+    );
+  }
 
   static List<MenuModel> getMenuHariIni() {
     List<MenuModel> menuHariIni = [];
@@ -39,7 +63,7 @@ class MenuModel {
         imagePath: "assets/images/kwetiau.jpg",
       ),
     );
-    
+
     return menuHariIni;
   }
 }

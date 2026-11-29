@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:latihan_flutter/pages/search_resep_page.dart';
 
 void main() {
   runApp(const MealPlannerApp());
@@ -67,6 +68,25 @@ class _JadwalPageState extends State<JadwalPage> {
   );
   Meal? _dinner;
 
+  Future<void> _pickMealForSlot(
+    String slotLabel,
+    ValueChanged<Meal> onSelected,
+  ) async {
+    final picked = await Navigator.push<SearchRecipeItem>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            SearchResepPage(isPickingForSchedule: true, slotLabel: slotLabel),
+      ),
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        onSelected(Meal(picked.title, picked.duration, picked.image));
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,39 +118,30 @@ class _JadwalPageState extends State<JadwalPage> {
                     _buildMealSlot(
                       meal: _breakfast,
                       emptyLabel: 'Tambah Menu Sarapan',
-                      onAdd: () => setState(() {
-                        _breakfast = const Meal(
-                          'Nasi Goreng Kampung',
-                          '20 Menit',
-                          'https://placehold.co/153x92',
-                        );
-                      }),
+                      onAdd: () => _pickMealForSlot(
+                        'Sarapan',
+                        (meal) => _breakfast = meal,
+                      ),
                       onDelete: () => setState(() => _breakfast = null),
                     ),
                     _sectionTitle('Makan Siang'),
                     _buildMealSlot(
                       meal: _lunch,
                       emptyLabel: 'Tambah Menu Makan Siang',
-                      onAdd: () => setState(() {
-                        _lunch = const Meal(
-                          'Ayam Kecap Manis',
-                          '40 Menit',
-                          'https://placehold.co/153x92',
-                        );
-                      }),
+                      onAdd: () => _pickMealForSlot(
+                        'Makan Siang',
+                        (meal) => _lunch = meal,
+                      ),
                       onDelete: () => setState(() => _lunch = null),
                     ),
                     _sectionTitle('Makan Malam'),
                     _buildMealSlot(
                       meal: _dinner,
                       emptyLabel: 'Tambah Menu Makan Malam',
-                      onAdd: () => setState(() {
-                        _dinner = const Meal(
-                          'Sup Ayam',
-                          '30 Menit',
-                          'https://placehold.co/153x92',
-                        );
-                      }),
+                      onAdd: () => _pickMealForSlot(
+                        'Makan Makan',
+                        (meal) => _dinner = meal,
+                      ),
                       onDelete: () => setState(() => _dinner = null),
                     ),
                     const SizedBox(height: 20),
@@ -236,10 +247,7 @@ class _JadwalPageState extends State<JadwalPage> {
     if (meal == null) {
       return _buildEmptySlot(emptyLabel, onAdd);
     }
-    return MealCard(
-      meal: meal,
-      onDelete: () => _confirmDelete(meal, onDelete),
-    );
+    return MealCard(meal: meal, onDelete: () => _confirmDelete(meal, onDelete));
   }
 
   // Dialog konfirmasi sebelum menghapus
@@ -413,11 +421,7 @@ class MealCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               child: const Padding(
                 padding: EdgeInsets.all(4),
-                child: Icon(
-                  Icons.delete_outline,
-                  size: 22,
-                  color: kFontMuted,
-                ),
+                child: Icon(Icons.delete_outline, size: 22, color: kFontMuted),
               ),
             ),
         ],

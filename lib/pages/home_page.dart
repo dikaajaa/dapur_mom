@@ -3,6 +3,7 @@ import 'package:latihan_flutter/models/menu_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latihan_flutter/pages/detail_resep.dart';
+import 'package:latihan_flutter/pages/search_resep_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,6 +15,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final List<CategoryModel> categories = CategoryModel.getCategories();
   final List<MenuModel> menuHariIni = MenuModel.getMenuHariIni();
+
+  void _openSearch() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SearchResepPage()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +76,7 @@ class _HomePageState extends State<HomePage> {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           itemBuilder: (context, index) {
+            final menu = menuHariIni[index];
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,7 +94,8 @@ class _HomePageState extends State<HomePage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const DetailResepPage(),
+                        builder: (context) =>
+                            DetailResepPage(recipe: menu.toRecipe()),
                       ),
                     );
                   },
@@ -198,39 +208,42 @@ class _HomePageState extends State<HomePage> {
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             separatorBuilder: (context, index) => SizedBox(width: 25),
             itemBuilder: (context, index) {
-              return SizedBox(
-                width: 70,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 70,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        color: categories[index].boxColor,
-                        borderRadius: BorderRadius.circular(16),
+              return GestureDetector(
+                onTap: _openSearch,
+                child: SizedBox(
+                  width: 70,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          color: categories[index].boxColor,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              categories[index].iconPath,
+                              width: 30,
+                              height: 30,
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            categories[index].iconPath,
-                            width: 30,
-                            height: 30,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
+                      const SizedBox(height: 6),
 
-                    Text(
-                      categories[index].name,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xff4A3428),
+                      Text(
+                        categories[index].name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xff4A3428),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },
@@ -250,17 +263,22 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Column(
         children: [
-          TextField(
-            decoration: InputDecoration(
-              hintText: "Cari resep makanan...",
-              prefixIcon: const Icon(Icons.search, color: Colors.grey),
-              filled: true,
-              fillColor: const Color(0xffFDFBF7),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+          GestureDetector(
+            onTap: _openSearch,
+            child: AbsorbPointer(
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: "Cari resep makanan...",
+                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  filled: true,
+                  fillColor: const Color(0xffFDFBF7),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                ),
               ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 0),
             ),
           ),
           const SizedBox(height: 16),
