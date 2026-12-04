@@ -23,7 +23,7 @@ class DetailResepApp extends StatelessWidget {
         fontFamily: 'Inter',
         colorScheme: ColorScheme.fromSeed(seedColor: kOrange),
       ),
-      home: const DetailResepPage(),
+      home: const DetailResepPage(recipe: null),
     );
   }
 }
@@ -84,7 +84,14 @@ const nasiGoreng = Recipe(
 // ====== Halaman ======
 class DetailResepPage extends StatefulWidget {
   final Recipe? recipe;
-  const DetailResepPage({super.key, this.recipe});
+  final bool isPickingForSchedule;
+  final String? slotLabel;
+  const DetailResepPage({
+    super.key,
+    required this.recipe,
+    this.isPickingForSchedule = false,
+    this.slotLabel,
+  });
 
   @override
   State<DetailResepPage> createState() => _DetailResepPageState();
@@ -102,6 +109,10 @@ class _DetailResepPageState extends State<DetailResepPage> {
 
   @override
   Widget build(BuildContext context) {
+    final labelJadwal = widget.slotLabel != null
+        ? 'Pilih untuk ${widget.slotLabel}'
+        : 'Pilih ke Jadwal';
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Stack(
@@ -140,7 +151,7 @@ class _DetailResepPageState extends State<DetailResepPage> {
                     const SizedBox(height: 12),
                     _buildInfoRow(),
                     const SizedBox(height: 18),
-                    _SectionTitle(
+                    const _SectionTitle(
                       icon: Icons.assignment_outlined,
                       text: 'Bahan-Bahan',
                     ),
@@ -156,7 +167,7 @@ class _DetailResepPageState extends State<DetailResepPage> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    _SectionTitle(
+                    const _SectionTitle(
                       icon: Icons.restaurant,
                       text: 'Langkah Memasak',
                     ),
@@ -165,10 +176,16 @@ class _DetailResepPageState extends State<DetailResepPage> {
                       _stepRow(i + 1, recipe.steps[i]),
                     const SizedBox(height: 20),
                     Center(
-                      child: _ActionButton(
-                        label: 'Selesai Memasak',
-                        onTap: () => _toast('Selamat menikmati!'),
-                      ),
+                      child: widget.isPickingForSchedule
+                          ? _ActionButton(
+                              icon: Icons.calendar_today_outlined,
+                              label: labelJadwal,
+                              onTap: () => Navigator.pop(context, true),
+                            )
+                          : _ActionButton(
+                              label: 'Selesai Memasak',
+                              onTap: () => _toast('Selamat menikmati!'),
+                            ),
                     ),
                   ],
                 ),

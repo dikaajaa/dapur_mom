@@ -158,10 +158,23 @@ class _SearchResepPageState extends State<SearchResepPage> {
     }).toList();
   }
 
-  // [PERUBAHAN] Menentukan aksi saat kartu resep ditekan sesuai mode halaman
-  void _onCardTap(SearchRecipeItem item) {
+  // [PERUBAHAN] Buka DetailResepPage dulu saat mode jadwal, lalu kembali membawa item jika dipilih
+  Future<void> _onCardTap(SearchRecipeItem item) async {
     if (widget.isPickingForSchedule) {
-      Navigator.pop(context, item);
+      final shouldPick = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DetailResepPage(
+            recipe: item.toRecipe(),
+            isPickingForSchedule: true,
+            slotLabel: widget.slotLabel,
+          ),
+        ),
+      );
+
+      if (shouldPick == true && mounted) {
+        Navigator.pop(context, item);
+      }
     } else {
       Navigator.push(
         context,
